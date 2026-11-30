@@ -5,14 +5,11 @@
 ### Predict House Prices from Exterior Visuals using Vision Foundation Models
 
 **Anushka · Om Subrato Dey**  
-The University of Melbourne | COMP90086 Computer Vision
+The University of Melbourne · COMP90086 Computer Vision
 
-![Research](https://img.shields.io/badge/Research-Computer%20Vision-4338ca?style=for-the-badge)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)
+**VISION FOUNDATION MODELS · KERNEL LEARNING · STACKED REGRESSION**
 
-[Results](#results) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [Run the notebook](#reproduce-the-experiments) · [Limitations](#limitations)
+[Results](#results) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [Findings](#what-the-experiments-reveal) · [Error analysis](#error-analysis) · [Reproduction](#reproduce-the-experiments)
 
 *How much of a home's sale price can be inferred from a single exterior photograph?*
 
@@ -27,8 +24,6 @@ The University of Melbourne | COMP90086 Computer Vision
 <tr><td align="center" width="33%"><h2>0.661</h2>Reported R²</td><td align="center" width="33%"><h2>66.1%</h2>MSE reduction vs. mean baseline</td><td align="center" width="33%"><h2>49,419</h2>Public Kaggle MSE</td></tr>
 <tr><td align="center"><h2>$230.4K</h2>CV RMSE</td><td align="center"><h2>$159.4K</h2>CV MAE</td><td align="center"><h2>53,080</h2>Final CV MSE</td></tr>
 </table>
-<img src="figures/pred_vs_true.png" width="70%" alt="Predicted versus actual prices for 8,000 out-of-fold predictions"/>
-<p><sub>Out-of-fold predictions: regression toward the mean is particularly visible for high-priced homes.</sub></p>
 </div>
 
 The task is image-only regression on 8,000 labelled Southern California listing photographs and 3,000 held-out test photographs. No structured property attributes or exact coordinates are supplied. We compare nine frozen pretrained encoder configurations, optimise non-linear read-outs and combine 48 candidate prediction vectors. The strongest reported configuration averages a calibrated convex blend and a LightGBM stacker.
@@ -107,7 +102,20 @@ Five-fold CV, as reported in Table I. Ridge uses global, mean-patch and spatial 
 
 The baseline-relative MSE reduction is 66.1%; the final ensemble improves on MKL-KRR by about 1.7%. The final fold MSE standard deviation is 2,687.3; close stacker scores should be treated as effectively tied rather than statistically significant gains. The report rounds the baseline R² to zero; the fold-specific mean predictor need not have exactly zero pooled R².
 
-[Full original model-comparison figure](figures/model_comparison.png) · [Machine-readable benchmark tables](results/)
+### Performance at a glance
+
+```text
+Five-fold / stack-level CV MSE                       Lower is better
+Mean baseline       ██████████████████████████████ 156,688
+Fine-tuned CLIP     ██████████████                  74,929
+PE-Core Ridge       ████████████                    61,799
+All encoder Ridge   ███████████                     57,088
+All encoder KRR     ███████████                     55,887
+MKL-KRR             ██████████                      54,014
+Final ensemble      ██████████                      53,080
+```
+
+*Bars are proportional to the mean-baseline MSE, rounded to the nearest character. See the table for exact values.*
 
 <details>
 <summary><b>Technical methodology and mathematical formulation</b></summary>
@@ -150,23 +158,51 @@ Five price-decile-stratified folds (seed 42) produce out-of-fold predictions for
 | Transfer learning | All six image-text encoders beat the evaluated self-supervised and ImageNet-trained encoders on the Ridge comparison. |
 | Fine-tuning | Tested end-to-end fine-tuning underperformed the frozen-feature pipeline on this dataset and budget. |
 
-<div align="center">
-<img src="figures/learning_curve.png" width="46%" alt="CLIP Ridge learning curve"/>
-<img src="figures/ft_curves.png" width="46%" alt="Held-out fold error across fine-tuning epochs"/>
-<p><sub>Original notebook plots: learning curve (left) and fine-tuning curves (right).</sub></p>
-</div>
+### Learning curves and fine-tuning
+
+| Observation | Reported result |
+|:--|:--|
+| Training-set size (CLIP-L/14 Ridge) | CV MSE fell by approximately 11% when training examples per fold increased from 640 to 6,400. |
+| Fine-tuning | The evaluated networks levelled off at approximately 75,000–85,000 MSE. |
+| Best fine-tuned model | 74,929 MSE (CLIP ViT-L/14). |
+| Final stacked ensemble (frozen features and fine-tuning candidates) | 53,080 MSE. |
+
+The learning curve had not flattened at 6,400 images per fold, suggesting that more labelled examples may help. These observations are summarised from Figure 2 of the report; no external plot files are needed to render this README.
 
 ## Error analysis
 
-<div align="center">
-<img src="figures/error_by_decile.png" width="95%" alt="Prediction bias and share of squared error by true-price decile"/>
-</div>
+### Price-dependent prediction bias
 
-**45.2% of squared error** comes from the highest-price decile ($1.3M–$2M). Its average signed error is −$385.9K, whereas the cheapest decile is overpredicted by $89.2K on average. Polished photographs can suggest luxury even for ordinary homes; rural estates may be undervalued because land and location are not reliably visible.
+| Price segment | Mean signed error (prediction − actual) |
+|:--|--:|
+| Lowest-price decile | +$89.2K |
+| Highest-price decile ($1.3M–$2M) | −$385.9K |
 
-<div align="center"><img src="figures/novelty_error.png" width="65%" alt="MSE is higher for visually unusual properties"/></div>
+```text
+Share of total squared error
+Top 10% of homes     ██████████████                  45.2%
+Remaining 90%        ████████████████                54.8%
+```
 
-The report's Figure 4 also examines DINOv2 linear-probe patch contributions as a proxy for representation behaviour, not explanations of the final non-linear ensemble. Property-image galleries are not bundled with this public copy.
+> [!IMPORTANT]
+> The most expensive 10% of homes account for 45.2% of squared prediction error. The predictions tend toward the centre of the price distribution.
+
+### Visual failure modes
+
+| Overprediction | Underprediction |
+|:--|:--|
+| Professionally staged or twilight photographs | Rural and semi-rural estates |
+| Illuminated windows and well-maintained gardens | Horse properties and large lots |
+| Appearance of luxury without corresponding sale value | Land and location value not visible in the photograph |
+
+### Visual similarity and generalisation
+
+| Nearest training photo in PE-Core space | MSE |
+|:--|--:|
+| Cosine similarity above 0.95 (6.3% of images) | 27,800 |
+| Remaining images | 54,800 |
+
+The report finds that visually familiar properties tend to be easier to predict. Figure 4 examines DINOv2 linear-probe patch contributions as a proxy for representation behaviour, not explanations of the final non-linear ensemble. These summaries are from the report's error analysis; the actual property-photo gallery is not reproduced here.
 
 ## Reproduce the experiments
 
@@ -189,7 +225,7 @@ The recorded run used Google Colab, one NVIDIA L4 (22 GB as reported), Python 3.
 
 ### Option A — Google Colab
 
-1. Open [COMP90086_Final_Code.ipynb](COMP90086_Final_Code.ipynb) in Colab using its upload feature.
+1. Upload `COMP90086_Final_Code.ipynb` to Colab.
 2. Select a GPU runtime and place the competition archive or extracted files in `MyDrive/COMP90086/data/`.
 3. Review the configuration cell, grant Drive access and run all cells. To match the reported architecture set, explicitly configure the lists below instead of relying on hardware-dependent `auto`.
 
@@ -233,12 +269,14 @@ work/
 
 Keep caches separate across dataset/configuration changes. Clear stale caches or use the force flags when appropriate. `KAGGLE_SUBMIT` is disabled by default; never commit Kaggle credentials.
 
-## Repository contents
+## Recommended repository contents
+
+The following layout is recommended. This README does not depend on local image files or externally hosted badges.
 
 | Path | Purpose |
 |:--|:--|
 | `COMP90086_Final_Code.ipynb` | Cleaned notebook with original modelling logic and cleared outputs |
-| `figures/` | Six aggregate plots extracted from the supplied notebook's saved outputs |
+| `figures/` (optional) | Original aggregate research plots; not required by this README |
 | `results/` | Transcribed benchmark CSVs from the report |
 | `requirements.txt` | Dependency guide |
 | `CITATION.cff` | GitHub citation metadata |
@@ -253,7 +291,7 @@ Image-only predictions are not professional appraisals. Location, land area, int
 
 Anushka and Om Subrato Dey — The University of Melbourne, COMP90086 Computer Vision.
 
-Use GitHub's **Cite this repository** feature (see [CITATION.cff](CITATION.cff)). This is an academic project report, not a claim of peer-reviewed publication.
+If `CITATION.cff` is uploaded, GitHub provides a **Cite this repository** feature. This is an academic project report, not a claim of peer-reviewed publication.
 
 Selected research foundations: [CLIP](https://arxiv.org/abs/2103.00020), [SigLIP](https://arxiv.org/abs/2303.15343), [DINOv2](https://arxiv.org/abs/2304.07193), [Perception Encoder](https://arxiv.org/abs/2504.13181).
 
