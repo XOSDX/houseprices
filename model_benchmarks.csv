@@ -1,0 +1,14 @@
+model,evaluation,mse,rmse_usd_thousands,r2
+Training-fold mean,5-fold CV,156688,395.8,0.000
+Handcrafted statistics + LightGBM,5-fold CV,137397,370.7,0.123
+Fine-tuned CLIP ViT-L/14,5-fold CV,74929,273.7,0.522
+PE-Core-L + Ridge,5-fold CV,61799,248.6,0.606
+All encoders + LightGBM PCA-32,5-fold CV,61302,247.6,0.609
+All encoders + MLP,5-fold CV,59350,243.6,0.621
+All encoders + Ridge,5-fold CV,57088,238.9,0.636
+PE-Core-L + RBF-KRR,5-fold CV,56087,236.8,0.642
+All encoders + RBF-KRR,5-fold CV,55887,236.4,0.643
+Image-text encoders + RBF-KRR,5-fold CV,55035,234.6,0.649
+All encoders + MKL-KRR,5-fold CV,54014,232.4,0.655
+Convex + LightGBM stack,Level-2 CV,53080,230.4,0.661
+Kaggle public leaderboard,Public leaderboard,49419,222.3,
