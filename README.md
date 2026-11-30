@@ -1,409 +1,264 @@
-# 🏡 An Image Is Worth A Thousand Dollars
-### Predicting House Prices from Exterior Visuals Using Vision Foundation Models
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Research-Computer%20Vision-blueviolet?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Deep-Learning-orange?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Machine-Learning-blue?style=for-the-badge"/>
-</p>
+# An Image Is Worth A Thousand Dollars
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white"/>
-  <img src="https://img.shields.io/badge/PyTorch-Framework-EE4C2C?style=flat&logo=pytorch&logoColor=white"/>
-  <img src="https://img.shields.io/badge/LightGBM-Boosting-9ACD32?style=flat"/>
-  <img src="https://img.shields.io/badge/Models-9-success?style=flat"/>
-  <img src="https://img.shields.io/badge/Validation-Nested%20CV-informational?style=flat"/>
-  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat"/>
-</p>
+### Predict House Prices from Exterior Visuals using Vision Foundation Models
 
-<p align="center">
-  <b>Can a photograph tell us how much a house is worth?</b>
-  <br/>
-  Exploring the intersection of visual intelligence, foundation models and real-world economic prediction.
-</p>
+**Anushka · Om Subrato Dey**  
+The University of Melbourne | COMP90086 Computer Vision
+
+![Research](https://img.shields.io/badge/Research-Computer%20Vision-4338ca?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Kaggle](https://img.shields.io/badge/Kaggle-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)
+
+[Results](#results) · [Architecture](#architecture) · [Benchmarks](#benchmarks) · [Run the notebook](#reproduce-the-experiments) · [Limitations](#limitations)
+
+*How much of a home's sale price can be inferred from a single exterior photograph?*
+
+</div>
 
 ---
 
-## 📖 Table of Contents
+## Results
 
-- [Overview](#-overview)
-- [Performance at a Glance](#-performance-at-a-glance)
-- [Research Objectives](#-research-objectives)
-- [Dataset](#-dataset)
-- [Model Architecture](#-model-architecture)
-- [Technical Methodology](#-technical-methodology)
-- [Foundation Models Evaluated](#-foundation-models-evaluated)
-- [Experimental Results](#-experimental-results)
-- [Error Analysis](#-error-analysis)
-- [Key Findings](#-key-findings)
-- [Limitations and Future Directions](#-limitations-and-future-directions)
-- [Technology Stack](#-technology-stack)
-- [Research Team](#-research-team)
-- [Acknowledgements](#-acknowledgements)
+<div align="center">
+<table>
+<tr><td align="center" width="33%"><h2>0.661</h2>Reported R²</td><td align="center" width="33%"><h2>66.1%</h2>MSE reduction vs. mean baseline</td><td align="center" width="33%"><h2>49,419</h2>Public Kaggle MSE</td></tr>
+<tr><td align="center"><h2>$230.4K</h2>CV RMSE</td><td align="center"><h2>$159.4K</h2>CV MAE</td><td align="center"><h2>53,080</h2>Final CV MSE</td></tr>
+</table>
+<img src="figures/pred_vs_true.png" width="70%" alt="Predicted versus actual prices for 8,000 out-of-fold predictions"/>
+<p><sub>Out-of-fold predictions: regression toward the mean is particularly visible for high-priced homes.</sub></p>
+</div>
 
----
+The task is image-only regression on 8,000 labelled Southern California listing photographs and 3,000 held-out test photographs. No structured property attributes or exact coordinates are supplied. We compare nine frozen pretrained encoder configurations, optimise non-linear read-outs and combine 48 candidate prediction vectors. The strongest reported configuration averages a calibrated convex blend and a LightGBM stacker.
 
-## 🔬 Overview
+> [!NOTE]
+> Prices are expressed in thousands of US dollars (USD 1,000). MSE is in squared thousands of USD; RMSE and MAE are in thousands of USD. The public leaderboard score uses only its public test subset and is not a directly comparable validation estimate. All reported scores are historical results, not a fresh execution of the public notebook.
 
-What if we could estimate the value of a property using nothing but a photograph of its exterior?
-
-House prices are influenced by numerous factors, including location, property size, architectural style, structural condition and surrounding environments. While many of these factors are difficult to quantify visually, exterior photographs contain valuable semantic and spatial information.
-
-This research investigates whether modern **Vision Foundation Models (VFMs)** can extract economically relevant representations from property photographs and use them to predict residential house prices.
-
-Using the Southern California House Prices and Images dataset, we benchmarked nine pretrained vision encoders and developed a predictive pipeline integrating:
-
-- Vision-language foundation models
-- Advanced visual feature extraction
-- Kernel Ridge Regression (KRR)
-- Multiple Kernel Learning (MKL)
-- Nested cross-validation
-- Stacked ensemble learning
-
-Rather than fine-tuning large neural networks on a relatively small dataset, we investigate the effectiveness of frozen pretrained representations combined with carefully optimised machine learning models.
-
-**The central research question:**
-
-*How much information about a property's market value can be extracted from a single exterior photograph?*
-
----
-
-## 📊 Performance at a Glance
-
-<p align="center">
-  <img src="https://img.shields.io/badge/R²-0.661-brightgreen?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/CV%20MSE-53%2C080-blue?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/CV%20RMSE-%24230.4K-orange?style=for-the-badge"/>
-</p>
-
-| Metric | Final Performance |
-|:---|---:|
-| Cross-validated R² | **0.661** |
-| Cross-validated MSE | **53,080** |
-| Cross-validated RMSE | **230.4K** |
-| Public Kaggle MSE | **49,419** |
-| Pretrained encoders evaluated | **9** |
-| Out-of-fold models combined | **48** |
-| Improvement over mean baseline | **66.1% lower MSE** |
-
-The final ensemble substantially outperformed the mean-prediction baseline, demonstrating the predictive potential of visual representations learned by modern foundation models.
-
----
-
-## 🎯 Research Objectives
-
-The project was designed around five primary objectives:
-
-1. **Foundation Model Benchmarking:** Investigate how different pretrained vision encoders represent property characteristics and visual semantics.
-
-2. **Feature Representation:** Explore global embeddings, patch-level information and spatially pooled visual descriptors.
-
-3. **Non-linear Prediction:** Evaluate whether kernel-based approaches can capture complex relationships between visual features and property prices.
-
-4. **Model Combination:** Investigate Multiple Kernel Learning and ensemble methods to improve predictive performance.
-
-5. **Generalisation Analysis:** Use cross-validation, ablation experiments and error analysis to understand model strengths and limitations.
-
----
-
-## 🏘️ Dataset
-
-**SoCal House Prices and Images**
-
-The experiments use exterior property photographs from the Southern California housing dataset.
-
-| Dataset Component | Quantity |
-|:---|---:|
-| Training images | 8,000 |
-| Test images | 3,000 |
-| Geographic coverage | Southern California |
-| Input modality | Exterior photographs |
-| Prediction target | House sale price |
-
-**Dataset source:** [Kaggle – House Prices and Images](https://www.kaggle.com/datasets/ted8080/house-prices-and-images-socal)
-
-The model relies on exterior visual information rather than explicitly supplied property attributes such as square footage or geographical coordinates.
-
----
-
-## 🧩 Model Architecture
-
-The proposed framework combines complementary visual representations with multiple predictive models.
+## Architecture
 
 ```mermaid
 flowchart TD
-    A["🏡 Exterior Property Images"] --> B["Pretrained Vision Foundation Models"]
-
-    B --> C["Global Embeddings"]
-    B --> D["Patch-Level Features"]
-    B --> E["Spatial 2×2 Grid Features"]
-
-    C --> F["Feature Processing"]
-    D --> F
+    A["Single exterior photo"] --> B["Whole-image resize + horizontal flip"]
+    B --> C["9 frozen vision encoder configurations"]
+    C --> D["CLS or attention pool / mean patches / 2×2 spatial pool"]
+    B --> E["80 handcrafted descriptors + 69 zero-shot scores"]
+    D --> F["Fold-safe scaling, winsorisation and optional PCA"]
     E --> F
-
-    F --> G["Standardisation · Winsorisation · PCA"]
-
-    G --> H["Predictive Models"]
-
-    H --> I["Ridge Regression"]
-    H --> J["Kernel Ridge Regression"]
-    H --> K["Multiple Kernel Learning"]
-    H --> L["MLP and LightGBM"]
-
-    I --> M["48 Out-of-Fold Predictions"]
+    F --> G["45 level-1 configurations: ridge, RBF-KRR, MKL, kNN, MLP, LightGBM"]
+    B --> H["3 fine-tuned network configurations"]
+    G --> I["48 OOF prediction vectors"]
+    H --> I
+    C --> J["Nearest-neighbour comparable-price features"]
+    B --> K["Perceptual-hash duplicate features"]
+    I --> L["Calibrated convex blend"]
+    I --> M["LightGBM stacker"]
     J --> M
     K --> M
-    L --> M
-
-    M --> N["Nested Cross-Validation"]
-    N --> O["Stacked Ensemble"]
-    O --> P["💰 House Price Prediction"]
+    L --> N["50/50 average"]
+    M --> N
+    N --> O["House price estimate"]
+    classDef input fill:#172554,color:#fff,stroke:#60a5fa;
+    classDef enc fill:#312e81,color:#fff,stroke:#818cf8;
+    classDef stack fill:#164e63,color:#fff,stroke:#22d3ee;
+    classDef output fill:#14532d,color:#fff,stroke:#4ade80;
+    class A,B input;
+    class C,D,E,F,G,H enc;
+    class I,J,K,L,M,N stack;
+    class O output;
 ```
 
-The architecture was designed to capture different aspects of visual information while reducing dependence on any single feature representation.
+## Benchmarks
+
+### Encoder comparison
+
+Five-fold CV, as reported in Table I. Ridge uses global, mean-patch and spatial features; RBF-KRR uses PCA-512 and a square-root target. A dash denotes a result not reported. MKL weights are not probabilities.
+
+| Encoder | Ridge MSE ↓ | RBF-KRR MSE ↓ | MKL weight |
+|:--|--:|--:|--:|
+| PE-Core-L/14 @336 | **61,799** | **56,087** | 2.0 |
+| DFN-5B CLIP H/14 @378 | 62,826 | 59,217 | 1.5 |
+| EVA02-CLIP-L/14 @336 | 64,464 | 59,378 | 0.8 |
+| SigLIP So400m @384 | 65,631 | 59,796 | 0.5 |
+| SigLIP2 So400m @384 | 69,696 | 63,497 | 0.0 |
+| OpenAI CLIP L/14 @336 | 77,864 | 72,388 | 0.0 |
+| DINOv2-L/14 @448 | 82,754 | — | 0.2 |
+| DINOv2-L/14 @224 | 84,815 | — | 0.0 |
+| ConvNeXt-B IN-22k @224 | 101,023 | — | 0.0 |
+
+### Model comparison
+
+| Method | MSE ↓ | RMSE (USD 1,000) ↓ | R² ↑ |
+|:--|--:|--:|--:|
+| Training-fold mean | 156,688 | 395.8 | 0.000 |
+| Handcrafted statistics + LightGBM | 137,397 | 370.7 | 0.123 |
+| Best fine-tuned CLIP ViT-L/14 | 74,929 | 273.7 | 0.522 |
+| PE-Core-L + Ridge | 61,799 | 248.6 | 0.606 |
+| All encoders + LightGBM (PCA-32) | 61,302 | 247.6 | 0.609 |
+| All encoders + MLP | 59,350 | 243.6 | 0.621 |
+| All encoders + Ridge | 57,088 | 238.9 | 0.636 |
+| PE-Core-L + RBF-KRR | 56,087 | 236.8 | 0.642 |
+| All encoders + RBF-KRR | 55,887 | 236.4 | 0.643 |
+| Image-text encoders + RBF-KRR | 55,035 | 234.6 | 0.649 |
+| All encoders + MKL-KRR | 54,014 | 232.4 | 0.655 |
+| **Convex + LightGBM stack** | **53,080** | **230.4** | **0.661** |
+| Kaggle public leaderboard | 49,419 | 222.3 | — |
+
+The baseline-relative MSE reduction is 66.1%; the final ensemble improves on MKL-KRR by about 1.7%. The final fold MSE standard deviation is 2,687.3; close stacker scores should be treated as effectively tied rather than statistically significant gains. The report rounds the baseline R² to zero; the fold-specific mean predictor need not have exactly zero pooled R².
+
+[Full original model-comparison figure](figures/model_comparison.png) · [Machine-readable benchmark tables](results/)
+
+<details>
+<summary><b>Technical methodology and mathematical formulation</b></summary>
+
+### Frozen representations
+
+Whole-image resizing preserves context lost during centre cropping. Original and mirrored embeddings are averaged. Global pooled tokens, mean patch tokens and a 2×2 spatial grid capture semantic and layout information. Auxiliary blocks contain 80 handcrafted statistics and 69 CLIP zero-shot scores; both receive zero weight in the reported MKL fit.
+
+### Regression and kernel learning
+
+Feature preprocessing is fitted within training folds: standardisation, winsorisation at ±8 standard deviations, optional PCA and unit total variance per block. Raw, square-root and log targets are evaluated; predictions are inverted to raw price units for scoring.
+
+$$
+K_{ij}=\exp(-\gamma\|x_i-x_j\|^2),\qquad \hat f(x)=k(x)^\top(K+\alpha I)^{-1}z
+$$
+
+An eigendecomposition permits exact leave-one-out residuals for 25 regularisation values per kernel width. The MKL implementation uses a weighted distance inside the Gaussian kernel (not a simple weighted sum of kernel matrices):
+
+$$
+k_w(x,x')=\exp\left(-\frac{\sum_b w_b\|x_b-x'_b\|^2/m_b}{\sum_b w_b}\right)
+$$
+
+Here $m_b$ is the median squared distance for block $b$. The study uses coordinate descent on a training-fold subset to select block weights.
+
+### Level-2 stacking
+
+Five price-decile-stratified folds (seed 42) produce out-of-fold predictions for 45 frozen-feature configurations and three fine-tuned configurations. The final stack averages a convex blend with linear calibration and a shallow LightGBM model with comparable-price and perceptual-hash meta-features. Frozen-feature test predictions average the five-fold ensemble and a full-data refit with equal weight for each of those two components.
+
+**Validation scope:** The notebook cross-validates the second-level stackers on one precomputed OOF matrix and selects the lowest-scoring candidate on those same folds. Level-1 OOF rows used to train the stacker may depend on labels in its held-out fold. This is not a fully independent, end-to-end nested CV estimate; stricter evaluation would regenerate all level-1 predictions and meta-features within every outer training split and evaluate the selected pipeline on an untouched outer split. The reported results are retained as originally measured.
+
+</details>
+
+## What the experiments reveal
+
+| Experiment | Finding |
+|:--|:--|
+| Representation | Adding mean patches and spatial pooling improved DINOv2-L Ridge MSE by 6.5% vs. CLS alone. |
+| Image framing | Whole-image resizing improved MSE by 3.4% vs. centre crop in the DINOv2-L ablation. |
+| Target transform | Square-root price performed best among the investigated transforms in the reported experiments. |
+| Transfer learning | All six image-text encoders beat the evaluated self-supervised and ImageNet-trained encoders on the Ridge comparison. |
+| Fine-tuning | Tested end-to-end fine-tuning underperformed the frozen-feature pipeline on this dataset and budget. |
+
+<div align="center">
+<img src="figures/learning_curve.png" width="46%" alt="CLIP Ridge learning curve"/>
+<img src="figures/ft_curves.png" width="46%" alt="Held-out fold error across fine-tuning epochs"/>
+<p><sub>Original notebook plots: learning curve (left) and fine-tuning curves (right).</sub></p>
+</div>
+
+## Error analysis
+
+<div align="center">
+<img src="figures/error_by_decile.png" width="95%" alt="Prediction bias and share of squared error by true-price decile"/>
+</div>
+
+**45.2% of squared error** comes from the highest-price decile ($1.3M–$2M). Its average signed error is −$385.9K, whereas the cheapest decile is overpredicted by $89.2K on average. Polished photographs can suggest luxury even for ordinary homes; rural estates may be undervalued because land and location are not reliably visible.
+
+<div align="center"><img src="figures/novelty_error.png" width="65%" alt="MSE is higher for visually unusual properties"/></div>
+
+The report's Figure 4 also examines DINOv2 linear-probe patch contributions as a proxy for representation behaviour, not explanations of the final non-linear ensemble. Property-image galleries are not bundled with this public copy.
+
+## Reproduce the experiments
+
+### Dataset and environment
+
+[COMP90086 competition](https://www.kaggle.com/competitions/comp-90086-2026) · [Original SoCal dataset](https://www.kaggle.com/datasets/ted8080/house-prices-and-images-socal)
+
+Use the competition-formatted archive (the original dataset page is background, not necessarily a drop-in substitute). Access and redistribution are subject to dataset and course rules. Dataset and pretrained weights are not included.
+
+```text
+data/
+├── train.csv             # imageid, price (USD 1,000)
+├── test.csv              # imageid
+├── sample_solution.csv   # optional format check
+├── train/                # 1.jpg ... 8000.jpg
+└── test/                 # 8001.jpg ... 11000.jpg
+```
+
+The recorded run used Google Colab, one NVIDIA L4 (22 GB as reported), Python 3.13.15 and PyTorch 2.11.0+cu130. These are observed versions, not a complete environment lockfile. Internet access is required to fetch pretrained weights. GPU memory and package compatibility affect availability.
+
+### Option A — Google Colab
+
+1. Open [COMP90086_Final_Code.ipynb](COMP90086_Final_Code.ipynb) in Colab using its upload feature.
+2. Select a GPU runtime and place the competition archive or extracted files in `MyDrive/COMP90086/data/`.
+3. Review the configuration cell, grant Drive access and run all cells. To match the reported architecture set, explicitly configure the lists below instead of relying on hardware-dependent `auto`.
+
+```python
+BACKBONE_LIST = [
+    "clip_l14_336", "siglip_so400m", "eva02_l", "dinov2_l",
+    "dinov2_l_448", "convnext_b", "dfn5b_h14_378", "pe_core_l",
+    "siglip2_so400m",
+]
+FINETUNE_LIST = ["ft_clip_b16", "ft_convnext_clip", "ft_clip_l14"]
+N_FOLDS = 5
+```
+
+### Option B — Local Jupyter (untested on a fresh environment)
+
+From the repository root, install a PyTorch build compatible with your platform and CUDA setup, then:
+
+```bash
+python -m pip install -r requirements.txt
+jupyter lab
+```
+
+Open the notebook, place the extracted dataset in `data/`, and run sequentially. A compatible GPU is recommended for the full experiments. The dependencies are an install guide, not exact historical pins.
+
+### Synthetic smoke-test mode
+
+Set `SMOKE = True` in the configuration cell before running all cells. The notebook includes a synthetic-data path with 240 train and 60 test images and tiny stand-in networks. It checks pipeline behaviour rather than reproducing published benchmark scores. This mode has not been re-executed in this repository audit.
+
+### Generated outputs
+
+```text
+work/
+├── features/     # cached embeddings
+├── oof/          # level-1 OOF predictions
+├── test/         # test predictions
+├── results/      # fold IDs, stack results, submission
+├── figures/      # generated plots
+├── tables/       # LaTeX tables
+└── cache/        # intermediate cache
+```
+
+Keep caches separate across dataset/configuration changes. Clear stale caches or use the force flags when appropriate. `KAGGLE_SUBMIT` is disabled by default; never commit Kaggle credentials.
+
+## Repository contents
+
+| Path | Purpose |
+|:--|:--|
+| `COMP90086_Final_Code.ipynb` | Cleaned notebook with original modelling logic and cleared outputs |
+| `figures/` | Six aggregate plots extracted from the supplied notebook's saved outputs |
+| `results/` | Transcribed benchmark CSVs from the report |
+| `requirements.txt` | Dependency guide |
+| `CITATION.cff` | GitHub citation metadata |
+| `.gitignore` | Excludes credentials, datasets and generated artifacts |
+| `AUDIT.md` | Review findings and changes |
+
+## Limitations
+
+Image-only predictions are not professional appraisals. Location, land area, interior features and market conditions may not be visible. Listing-photo quality and socioeconomic cues can introduce bias; fairness and cross-region generalisation have not been established. Future work includes multimodal inputs, parameter-efficient adaptation, uncertainty-aware regression, grouped validation for near-duplicate listings, and stricter end-to-end nested validation.
+
+## Authors and citation
+
+Anushka and Om Subrato Dey — The University of Melbourne, COMP90086 Computer Vision.
+
+Use GitHub's **Cite this repository** feature (see [CITATION.cff](CITATION.cff)). This is an academic project report, not a claim of peer-reviewed publication.
+
+Selected research foundations: [CLIP](https://arxiv.org/abs/2103.00020), [SigLIP](https://arxiv.org/abs/2303.15343), [DINOv2](https://arxiv.org/abs/2304.07193), [Perception Encoder](https://arxiv.org/abs/2504.13181).
+
+> Publication and licensing: confirm the course's public-release policy and both authors' consent before uploading code or the report. Third-party data and model weights remain subject to their own terms. No new license is asserted by this README.
 
 ---
 
-## 🧠 Technical Methodology
-
-### 1. Vision Foundation Model Benchmarking
-
-Nine pretrained vision encoders were evaluated to investigate their effectiveness in extracting meaningful representations from exterior property photographs.
-
-The models included:
-
-- OpenAI CLIP
-- SigLIP
-- SigLIP2
-- EVA02-CLIP
-- DFN-5B CLIP
-- PE-Core
-- DINOv2-L at 224px
-- DINOv2-L at 448px
-- ConvNeXt-B
-
-### 2. Multi-Level Feature Extraction
-
-Three complementary visual representations were explored:
-
-| Representation | Purpose |
-|:---|:---|
-| CLS / Attention-Pooled Token | Global semantic representation |
-| Mean-Pooled Patch Tokens | Information across the entire image |
-| 2×2 Spatial Grid | Coarse spatial and structural information |
-
-Additional experiments explored hand-crafted visual statistics and CLIP zero-shot attribute representations.
-
-### 3. Feature Engineering and Processing
-
-The extracted features underwent several preprocessing stages:
-
-- Feature standardisation
-- Winsorisation to reduce extreme values
-- PCA dimensionality reduction
-- Feature block scaling
-- Image mirroring and augmentation
-
-These operations were performed within the training folds to avoid information leakage.
-
-### 4. Kernel-Based Regression
-
-Gaussian Radial Basis Function (RBF) Kernel Ridge Regression was used to model non-linear relationships between visual embeddings and property prices.
-
-Exact Leave-One-Out cross-validation was used to efficiently select kernel hyperparameters.
-
-### 5. Multiple Kernel Learning
-
-Multiple Kernel Learning was introduced to combine different feature blocks while learning their relative contributions.
-
-This allowed stronger visual encoders to contribute more effectively instead of treating every representation equally.
-
-### 6. Ensemble Learning and Stacking
-
-A two-level ensemble architecture combined 48 out-of-fold prediction vectors.
-
-The final stacking framework explored:
-
-- Convex prediction blending
-- LightGBM-based stacking
-- Comparable-property similarity features
-- Perceptual hash-based duplicate features
-- Nested cross-validation for model selection
-
----
-
-## 🏆 Foundation Models Evaluated
-
-The experiments demonstrated substantial differences between pretrained visual representations.
-
-| Vision Encoder | Ridge MSE | MKL Weight |
-|:---|---:|---:|
-| PE-Core-L/14 | 61,799 | 2.0 |
-| DFN-5B CLIP | 62,826 | 1.5 |
-| EVA02-CLIP-L/14 | 64,464 | 0.8 |
-| SigLIP So400m | 65,631 | 0.5 |
-| SigLIP2 So400m | 69,696 | 0.0 |
-| OpenAI CLIP L/14 | 77,864 | 0.0 |
-| DINOv2-L/14 @448 | 82,754 | 0.2 |
-| DINOv2-L/14 @224 | 84,815 | 0.0 |
-| ConvNeXt-B | 101,023 | 0.0 |
-
-*Values are the reported five-fold cross-validation results. The MKL weights are learned feature-block weights, not probabilities.*
-
-The results highlight the importance of semantic representations learned through image-text pretraining.
-
----
-
-## 📈 Experimental Results
-
-The final modelling experiments compared several predictive approaches.
-
-| Model | MSE | R² |
-|:---|---:|---:|
-| Mean Predictor | 156,688 | 0.000 |
-| Fine-tuned CLIP ViT-L/14 | 74,929 | 0.522 |
-| PE-Core-L Ridge | 61,799 | 0.606 |
-| All Encoders + MLP | 59,350 | 0.621 |
-| All Encoders + Ridge | 57,088 | 0.636 |
-| All Encoders + RBF-KRR | 55,887 | 0.643 |
-| Image-Text Encoders + RBF-KRR | 55,035 | 0.649 |
-| All Encoders + MKL-KRR | 54,014 | 0.655 |
-| **Final Stacked Ensemble** | **53,080** | **0.661** |
-
-The final ensemble achieved the strongest cross-validated performance among the evaluated approaches.
-
----
-
-## 🔍 Error Analysis
-
-Beyond overall predictive performance, we investigated where the model struggled and why.
-
-**Overprediction**
-
-Some ordinary properties were substantially overvalued because their photographs featured:
-
-- Professional staging
-- Twilight photography
-- Illuminated windows
-- Sunset skies
-- Well-maintained gardens
-
-These patterns suggest that visual presentation and perceived luxury can influence the model's predictions.
-
-**Underprediction**
-
-Some high-value properties were significantly undervalued, particularly:
-
-- Rural and semi-rural estates
-- Large land-intensive properties
-- Horse properties
-- Properties with substantial surrounding land
-
-Their market value depends heavily on land characteristics and geographical context, which cannot be reliably determined from a single exterior photograph.
-
----
-
-## 💡 Key Research Findings
-
-The experiments produced several important observations:
-
-- Image-text contrastive encoders outperformed ImageNet-supervised and self-supervised alternatives.
-- Kernel Ridge Regression consistently improved over linear regression.
-- Multiple Kernel Learning outperformed equal-weight kernel combinations.
-- Spatial patch representations provided additional information beyond global embeddings.
-- Fine-tuning pretrained networks performed worse than frozen feature extraction in this experimental setting.
-- Ensemble stacking delivered additional predictive improvements.
-- Image-only valuation remains limited by information that is not visible in exterior photographs.
-
----
-
-## 🚧 Limitations and Future Directions
-
-Although the results demonstrate the potential of visual house price prediction, several limitations remain.
-
-**Current limitations**
-
-- A single exterior photograph cannot capture complete property characteristics.
-- Geographical location and land size remain difficult to infer accurately.
-- High-value and visually atypical properties are harder to predict.
-- Image quality and professional staging can introduce visual biases.
-
-**Potential future improvements**
-
-- Incorporating multiple exterior and interior photographs.
-- Integrating geographical and neighbourhood-level information.
-- Exploring parameter-efficient foundation model adaptation.
-- Investigating uncertainty-aware quantile regression.
-- Improving predictions for rural and high-value properties.
-- Exploring higher-resolution visual representations.
-
----
-
-## 🛠️ Technology Stack
-
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=python,pytorch" />
-</p>
-
-**Core technologies and methods**
-
-| Area | Tools and Techniques |
-|:---|:---|
-| Programming | Python |
-| Deep Learning | PyTorch |
-| Computer Vision | CLIP, SigLIP, DINOv2, EVA-CLIP, PE-Core |
-| Machine Learning | Scikit-learn, LightGBM |
-| Feature Engineering | PCA, Visual Embeddings, Feature Scaling |
-| Regression | Ridge Regression, Kernel Ridge Regression |
-| Kernel Learning | Gaussian RBF, Multiple Kernel Learning |
-| Ensemble Learning | Convex Blending, Stacked Generalisation |
-| Evaluation | Nested CV, Exact LOO, MSE, RMSE, R² |
-
----
-
-## 👥 Research Team
-
-**Om Subrato Dey**  
-University of Melbourne
-
-**Anushka**  
-University of Melbourne
-
-Collaborative research project investigating the application of vision foundation models to real-world predictive modelling.
-
----
-
-## 🎓 Academic Context
-
-Developed at **The University of Melbourne** as a collaborative research project on computer vision and machine learning.
-
-**Research Title:** An Image Is Worth A Thousand Dollars: Predict House Prices from Exterior Visuals Using Vision Foundation Models.
-
----
-
-## 📄 References
-
-The research builds upon pretrained vision architectures, kernel learning and ensemble modelling methods, including:
-
-- CLIP – Learning Transferable Visual Models From Natural Language Supervision.
-- DINOv2 – Learning Robust Visual Features Without Supervision.
-- SigLIP – Sigmoid Loss for Language Image Pre-Training.
-- LightGBM – A Highly Efficient Gradient Boosting Decision Tree.
-- Stacked Generalization – David H. Wolpert.
-
-For the complete bibliography, refer to the accompanying research paper.
-
----
-
-## 📜 License
-
-Distributed under the MIT License. See [LICENSE](LICENSE) for details.
-
----
-
-<p align="center">
-  <b>Building intelligent systems that turn visual information into meaningful predictions.</b>
-  <br/>
-  <sub>Computer Vision • Foundation Models • Machine Learning • Research</sub>
-</p>
+<div align="center"><sub>COMP90086 · Computer Vision · The University of Melbourne</sub></div>
