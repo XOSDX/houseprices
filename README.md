@@ -2,164 +2,367 @@
 ### Predicting House Prices from Exterior Visuals Using Vision Foundation Models
 
 <p align="center">
-  <b>Computer Vision · Deep Learning · Machine Learning · Predictive Modelling</b>
+  <img src="https://img.shields.io/badge/Research-Computer%20Vision-blueviolet?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Deep-Learning-orange?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/Machine-Learning-blue?style=for-the-badge"/>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/PyTorch-Deep%20Learning-ee4c2c?logo=pytorch&logoColor=white" />
-  <img src="https://img.shields.io/badge/Computer-Vision-purple" />
-  <img src="https://img.shields.io/badge/Models-9-green" />
-  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white"/>
+  <img src="https://img.shields.io/badge/PyTorch-Framework-EE4C2C?style=flat&logo=pytorch&logoColor=white"/>
+  <img src="https://img.shields.io/badge/LightGBM-Boosting-9ACD32?style=flat"/>
+  <img src="https://img.shields.io/badge/Models-9-success?style=flat"/>
+  <img src="https://img.shields.io/badge/Validation-Nested%20CV-informational?style=flat"/>
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat"/>
+</p>
+
+<p align="center">
+  <b>Can a photograph tell us how much a house is worth?</b>
+  <br/>
+  Exploring the intersection of visual intelligence, foundation models and real-world economic prediction.
 </p>
 
 ---
 
-## 📌 Overview
+## 📖 Table of Contents
 
-Can a photograph tell us how much a house is worth?
+- [Overview](#-overview)
+- [Performance at a Glance](#-performance-at-a-glance)
+- [Research Objectives](#-research-objectives)
+- [Dataset](#-dataset)
+- [Model Architecture](#-model-architecture)
+- [Technical Methodology](#-technical-methodology)
+- [Foundation Models Evaluated](#-foundation-models-evaluated)
+- [Experimental Results](#-experimental-results)
+- [Error Analysis](#-error-analysis)
+- [Key Findings](#-key-findings)
+- [Limitations and Future Directions](#-limitations-and-future-directions)
+- [Technology Stack](#-technology-stack)
+- [Research Team](#-research-team)
+- [Acknowledgements](#-acknowledgements)
 
-This research project investigates the potential of **pretrained vision foundation models** to predict residential property prices using exterior photographs alone.
+---
 
-Using 8,000 Southern California property images, we benchmarked nine pretrained vision encoders and developed a machine learning pipeline combining advanced feature extraction, Kernel Ridge Regression, Multiple Kernel Learning, and ensemble stacking.
+## 🔬 Overview
 
-The objective was to investigate how effectively visual representations capture economically relevant information such as architectural style, property condition, landscaping, and surrounding environments.
+What if we could estimate the value of a property using nothing but a photograph of its exterior?
 
-## 🎯 Key Results
+House prices are influenced by numerous factors, including location, property size, architectural style, structural condition and surrounding environments. While many of these factors are difficult to quantify visually, exterior photographs contain valuable semantic and spatial information.
 
-| Evaluation Metric | Performance |
-|---|---:|
+This research investigates whether modern **Vision Foundation Models (VFMs)** can extract economically relevant representations from property photographs and use them to predict residential house prices.
+
+Using the Southern California House Prices and Images dataset, we benchmarked nine pretrained vision encoders and developed a predictive pipeline integrating:
+
+- Vision-language foundation models
+- Advanced visual feature extraction
+- Kernel Ridge Regression (KRR)
+- Multiple Kernel Learning (MKL)
+- Nested cross-validation
+- Stacked ensemble learning
+
+Rather than fine-tuning large neural networks on a relatively small dataset, we investigate the effectiveness of frozen pretrained representations combined with carefully optimised machine learning models.
+
+**The central research question:**
+
+*How much information about a property's market value can be extracted from a single exterior photograph?*
+
+---
+
+## 📊 Performance at a Glance
+
+<p align="center">
+  <img src="https://img.shields.io/badge/R²-0.661-brightgreen?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/CV%20MSE-53%2C080-blue?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/CV%20RMSE-%24230.4K-orange?style=for-the-badge"/>
+</p>
+
+| Metric | Final Performance |
+|:---|---:|
 | Cross-validated R² | **0.661** |
 | Cross-validated MSE | **53,080** |
-| Cross-validated RMSE | **$230.4K** |
+| Cross-validated RMSE | **230.4K** |
 | Public Kaggle MSE | **49,419** |
-| Vision encoders evaluated | **9** |
-| Out-of-fold models stacked | **48** |
-| Improvement over mean baseline | **66.1%** |
+| Pretrained encoders evaluated | **9** |
+| Out-of-fold models combined | **48** |
+| Improvement over mean baseline | **66.1% lower MSE** |
 
-> 🚀 The final ensemble achieved an R² of 0.661, explaining approximately 66.1% of the variation in house prices through exterior visual information.
+The final ensemble substantially outperformed the mean-prediction baseline, demonstrating the predictive potential of visual representations learned by modern foundation models.
 
-## 🧠 Technical Approach
+---
 
-The project follows a multi-stage machine learning pipeline:
+## 🎯 Research Objectives
 
-**1. Vision Foundation Models**
+The project was designed around five primary objectives:
 
-Benchmarked nine pretrained visual encoders:
+1. **Foundation Model Benchmarking:** Investigate how different pretrained vision encoders represent property characteristics and visual semantics.
+
+2. **Feature Representation:** Explore global embeddings, patch-level information and spatially pooled visual descriptors.
+
+3. **Non-linear Prediction:** Evaluate whether kernel-based approaches can capture complex relationships between visual features and property prices.
+
+4. **Model Combination:** Investigate Multiple Kernel Learning and ensemble methods to improve predictive performance.
+
+5. **Generalisation Analysis:** Use cross-validation, ablation experiments and error analysis to understand model strengths and limitations.
+
+---
+
+## 🏘️ Dataset
+
+**SoCal House Prices and Images**
+
+The experiments use exterior property photographs from the Southern California housing dataset.
+
+| Dataset Component | Quantity |
+|:---|---:|
+| Training images | 8,000 |
+| Test images | 3,000 |
+| Geographic coverage | Southern California |
+| Input modality | Exterior photographs |
+| Prediction target | House sale price |
+
+**Dataset source:** [Kaggle – House Prices and Images](https://www.kaggle.com/datasets/ted8080/house-prices-and-images-socal)
+
+The model relies on exterior visual information rather than explicitly supplied property attributes such as square footage or geographical coordinates.
+
+---
+
+## 🧩 Model Architecture
+
+The proposed framework combines complementary visual representations with multiple predictive models.
+
+```mermaid
+flowchart TD
+    A["🏡 Exterior Property Images"] --> B["Pretrained Vision Foundation Models"]
+
+    B --> C["Global Embeddings"]
+    B --> D["Patch-Level Features"]
+    B --> E["Spatial 2×2 Grid Features"]
+
+    C --> F["Feature Processing"]
+    D --> F
+    E --> F
+
+    F --> G["Standardisation · Winsorisation · PCA"]
+
+    G --> H["Predictive Models"]
+
+    H --> I["Ridge Regression"]
+    H --> J["Kernel Ridge Regression"]
+    H --> K["Multiple Kernel Learning"]
+    H --> L["MLP and LightGBM"]
+
+    I --> M["48 Out-of-Fold Predictions"]
+    J --> M
+    K --> M
+    L --> M
+
+    M --> N["Nested Cross-Validation"]
+    N --> O["Stacked Ensemble"]
+    O --> P["💰 House Price Prediction"]
+```
+
+The architecture was designed to capture different aspects of visual information while reducing dependence on any single feature representation.
+
+---
+
+## 🧠 Technical Methodology
+
+### 1. Vision Foundation Model Benchmarking
+
+Nine pretrained vision encoders were evaluated to investigate their effectiveness in extracting meaningful representations from exterior property photographs.
+
+The models included:
 
 - OpenAI CLIP
 - SigLIP
 - SigLIP2
-- EVA-CLIP
+- EVA02-CLIP
 - DFN-5B CLIP
 - PE-Core
-- DINOv2 (224px and 448px)
+- DINOv2-L at 224px
+- DINOv2-L at 448px
 - ConvNeXt-B
 
-**2. Feature Extraction**
+### 2. Multi-Level Feature Extraction
 
-Extracted complementary visual representations using:
+Three complementary visual representations were explored:
 
-- CLS / attention-pooled embeddings
-- Mean-pooled patch tokens
-- Spatial 2×2 grid representations
-- Hand-crafted visual statistics
-- CLIP zero-shot attribute scores
+| Representation | Purpose |
+|:---|:---|
+| CLS / Attention-Pooled Token | Global semantic representation |
+| Mean-Pooled Patch Tokens | Information across the entire image |
+| 2×2 Spatial Grid | Coarse spatial and structural information |
 
-**3. Feature Processing**
+Additional experiments explored hand-crafted visual statistics and CLIP zero-shot attribute representations.
 
-Applied:
+### 3. Feature Engineering and Processing
+
+The extracted features underwent several preprocessing stages:
 
 - Feature standardisation
-- Winsorisation
+- Winsorisation to reduce extreme values
 - PCA dimensionality reduction
 - Feature block scaling
 - Image mirroring and augmentation
 
-**4. Predictive Modelling**
+These operations were performed within the training folds to avoid information leakage.
 
-Experimented with multiple approaches:
+### 4. Kernel-Based Regression
 
-- Ridge Regression
-- Gaussian RBF Kernel Ridge Regression
-- Multiple Kernel Learning (MKL)
-- Cosine Similarity k-Nearest Neighbours
-- Multi-Layer Perceptron (MLP)
-- LightGBM
+Gaussian Radial Basis Function (RBF) Kernel Ridge Regression was used to model non-linear relationships between visual embeddings and property prices.
 
-**5. Ensemble Learning**
+Exact Leave-One-Out cross-validation was used to efficiently select kernel hyperparameters.
 
-Developed a stacked ensemble combining 48 out-of-fold prediction vectors through convex blending and LightGBM, with nested cross-validation for model selection.
+### 5. Multiple Kernel Learning
 
-## 📊 Experimental Findings
+Multiple Kernel Learning was introduced to combine different feature blocks while learning their relative contributions.
 
-Some of the most important findings include:
+This allowed stronger visual encoders to contribute more effectively instead of treating every representation equally.
 
-- Image-text contrastive encoders consistently outperformed ImageNet-supervised and self-supervised alternatives.
-- Kernel Ridge Regression improved performance over linear regression.
-- Multiple Kernel Learning outperformed equal-weight kernel combinations.
-- Spatial patch representations captured useful information lost through global pooling.
-- Fine-tuning pretrained networks performed worse than keeping the foundation models frozen.
-- Ensemble stacking further improved predictive performance.
+### 6. Ensemble Learning and Stacking
+
+A two-level ensemble architecture combined 48 out-of-fold prediction vectors.
+
+The final stacking framework explored:
+
+- Convex prediction blending
+- LightGBM-based stacking
+- Comparable-property similarity features
+- Perceptual hash-based duplicate features
+- Nested cross-validation for model selection
+
+---
+
+## 🏆 Foundation Models Evaluated
+
+The experiments demonstrated substantial differences between pretrained visual representations.
+
+| Vision Encoder | Ridge MSE | MKL Weight |
+|:---|---:|---:|
+| PE-Core-L/14 | 61,799 | 2.0 |
+| DFN-5B CLIP | 62,826 | 1.5 |
+| EVA02-CLIP-L/14 | 64,464 | 0.8 |
+| SigLIP So400m | 65,631 | 0.5 |
+| SigLIP2 So400m | 69,696 | 0.0 |
+| OpenAI CLIP L/14 | 77,864 | 0.0 |
+| DINOv2-L/14 @448 | 82,754 | 0.2 |
+| DINOv2-L/14 @224 | 84,815 | 0.0 |
+| ConvNeXt-B | 101,023 | 0.0 |
+
+*Values are the reported five-fold cross-validation results. The MKL weights are learned feature-block weights, not probabilities.*
+
+The results highlight the importance of semantic representations learned through image-text pretraining.
+
+---
+
+## 📈 Experimental Results
+
+The final modelling experiments compared several predictive approaches.
+
+| Model | MSE | R² |
+|:---|---:|---:|
+| Mean Predictor | 156,688 | 0.000 |
+| Fine-tuned CLIP ViT-L/14 | 74,929 | 0.522 |
+| PE-Core-L Ridge | 61,799 | 0.606 |
+| All Encoders + MLP | 59,350 | 0.621 |
+| All Encoders + Ridge | 57,088 | 0.636 |
+| All Encoders + RBF-KRR | 55,887 | 0.643 |
+| Image-Text Encoders + RBF-KRR | 55,035 | 0.649 |
+| All Encoders + MKL-KRR | 54,014 | 0.655 |
+| **Final Stacked Ensemble** | **53,080** | **0.661** |
+
+The final ensemble achieved the strongest cross-validated performance among the evaluated approaches.
+
+---
 
 ## 🔍 Error Analysis
 
-The study also investigated where image-based predictions fail.
+Beyond overall predictive performance, we investigated where the model struggled and why.
 
-**Overprediction:** Professionally staged photographs, illuminated facades, sunset lighting, and polished landscaping sometimes caused ordinary properties to receive inflated predictions.
+**Overprediction**
 
-**Underprediction:** Rural properties, large estates, horse properties, and land-intensive homes were frequently undervalued because their actual worth depends on land size and location, which cannot be reliably inferred from a single exterior photograph.
+Some ordinary properties were substantially overvalued because their photographs featured:
 
-These findings highlight the limitations of relying exclusively on visual information for real estate valuation.
+- Professional staging
+- Twilight photography
+- Illuminated windows
+- Sunset skies
+- Well-maintained gardens
+
+These patterns suggest that visual presentation and perceived luxury can influence the model's predictions.
+
+**Underprediction**
+
+Some high-value properties were significantly undervalued, particularly:
+
+- Rural and semi-rural estates
+- Large land-intensive properties
+- Horse properties
+- Properties with substantial surrounding land
+
+Their market value depends heavily on land characteristics and geographical context, which cannot be reliably determined from a single exterior photograph.
+
+---
+
+## 💡 Key Research Findings
+
+The experiments produced several important observations:
+
+- Image-text contrastive encoders outperformed ImageNet-supervised and self-supervised alternatives.
+- Kernel Ridge Regression consistently improved over linear regression.
+- Multiple Kernel Learning outperformed equal-weight kernel combinations.
+- Spatial patch representations provided additional information beyond global embeddings.
+- Fine-tuning pretrained networks performed worse than frozen feature extraction in this experimental setting.
+- Ensemble stacking delivered additional predictive improvements.
+- Image-only valuation remains limited by information that is not visible in exterior photographs.
+
+---
+
+## 🚧 Limitations and Future Directions
+
+Although the results demonstrate the potential of visual house price prediction, several limitations remain.
+
+**Current limitations**
+
+- A single exterior photograph cannot capture complete property characteristics.
+- Geographical location and land size remain difficult to infer accurately.
+- High-value and visually atypical properties are harder to predict.
+- Image quality and professional staging can introduce visual biases.
+
+**Potential future improvements**
+
+- Incorporating multiple exterior and interior photographs.
+- Integrating geographical and neighbourhood-level information.
+- Exploring parameter-efficient foundation model adaptation.
+- Investigating uncertainty-aware quantile regression.
+- Improving predictions for rural and high-value properties.
+- Exploring higher-resolution visual representations.
+
+---
 
 ## 🛠️ Technology Stack
 
-| Category | Technologies |
-|---|---|
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,pytorch" />
+</p>
+
+**Core technologies and methods**
+
+| Area | Tools and Techniques |
+|:---|:---|
 | Programming | Python |
 | Deep Learning | PyTorch |
-| Vision Models | CLIP, SigLIP, DINOv2, EVA-CLIP, PE-Core |
+| Computer Vision | CLIP, SigLIP, DINOv2, EVA-CLIP, PE-Core |
 | Machine Learning | Scikit-learn, LightGBM |
-| Feature Engineering | PCA, Embeddings, Visual Descriptors |
-| Modelling | KRR, MKL, Ridge Regression, MLP |
-| Evaluation | Nested Cross-Validation, LOO, MSE, RMSE, R² |
+| Feature Engineering | PCA, Visual Embeddings, Feature Scaling |
+| Regression | Ridge Regression, Kernel Ridge Regression |
+| Kernel Learning | Gaussian RBF, Multiple Kernel Learning |
+| Ensemble Learning | Convex Blending, Stacked Generalisation |
+| Evaluation | Nested CV, Exact LOO, MSE, RMSE, R² |
 
-## 📁 Dataset
+---
 
-The experiments use the **SoCal House Prices and Images Dataset**.
-
-- 8,000 training images
-- 3,000 test images
-- Southern California residential properties
-
-Dataset: [House Prices and Images – Kaggle](https://www.kaggle.com/datasets/ted8080/house-prices-and-images-socal)
-
-## 🔬 Research & Methodology
-
-The research explores the relationship between visual representations and property valuation, with particular emphasis on:
-
-- Foundation model benchmarking
-- Non-linear regression
-- Multiple kernel learning
-- Out-of-fold prediction
-- Nested cross-validation
-- Model interpretability and error analysis
-
-The complete methodology and experimental results are documented in the accompanying research report.
-
-## ⚠️ Limitations & Future Work
-
-Although exterior photographs provide valuable predictive information, they cannot capture every factor influencing property prices.
-
-Potential improvements include:
-
-- Incorporating interior and multiple exterior photographs.
-- Integrating geographical and neighbourhood information.
-- Exploring parameter-efficient foundation model adaptation.
-- Developing quantile regression for uncertainty-aware predictions.
-- Improving predictions for rural and high-value properties.
-
-## 👥 Contributors
+## 👥 Research Team
 
 **Om Subrato Dey**  
 University of Melbourne
@@ -167,16 +370,40 @@ University of Melbourne
 **Anushka**  
 University of Melbourne
 
+Collaborative research project investigating the application of vision foundation models to real-world predictive modelling.
+
+---
+
 ## 🎓 Academic Context
 
-Developed as a collaborative research project at **The University of Melbourne**, exploring the application of modern vision foundation models to real-world predictive modelling.
+Developed at **The University of Melbourne** as a collaborative research project on computer vision and machine learning.
+
+**Research Title:** An Image Is Worth A Thousand Dollars: Predict House Prices from Exterior Visuals Using Vision Foundation Models.
+
+---
+
+## 📄 References
+
+The research builds upon pretrained vision architectures, kernel learning and ensemble modelling methods, including:
+
+- CLIP – Learning Transferable Visual Models From Natural Language Supervision.
+- DINOv2 – Learning Robust Visual Features Without Supervision.
+- SigLIP – Sigmoid Loss for Language Image Pre-Training.
+- LightGBM – A Highly Efficient Gradient Boosting Decision Tree.
+- Stacked Generalization – David H. Wolpert.
+
+For the complete bibliography, refer to the accompanying research paper.
+
+---
 
 ## 📜 License
 
-This project is distributed under the MIT License. See [LICENSE](LICENSE) for details.
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
 <p align="center">
-  <b>Exploring the intersection of Computer Vision, Foundation Models and Real-World Machine Learning.</b>
+  <b>Building intelligent systems that turn visual information into meaningful predictions.</b>
+  <br/>
+  <sub>Computer Vision • Foundation Models • Machine Learning • Research</sub>
 </p>
